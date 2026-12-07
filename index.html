@@ -11,6 +11,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap">
@@ -36,6 +39,14 @@ input[type=text]:focus,input[type=date]:focus{border-color:var(--lime-d);box-sha
   font-size:15px;font-weight:500;text-decoration:none;margin-bottom:4px}
 .nav svg{width:22px;height:22px;fill:currentColor;flex:none}
 .nav.on{background:var(--bg);color:var(--ink);font-weight:700}
+.sync{position:absolute;left:30px;bottom:26px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--sub)}
+.sync i{width:8px;height:8px;border-radius:50%;background:#C4CAD1}
+.sync.on i{background:#22C55E}.sync.wait i{background:#F59E0B}.sync.err i{background:var(--red)}
+@media (max-width:820px){.sync{display:none}}
+.sbox{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600}
+.sbox i{width:10px;height:10px;border-radius:50%;background:#C4CAD1;flex:none}
+.sbox.on i{background:#22C55E}.sbox.wait i{background:#F59E0B}.sbox.err i{background:var(--red)}
+.sbox small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px}
 main{margin-left:232px;min-height:100vh;padding:28px 24px 120px}
 .col{max-width:720px;margin:0 auto}
 @media (max-width:820px){
@@ -128,13 +139,54 @@ h1.hl em{font-style:normal;color:var(--green);display:block}
 @media (max-width:820px){.sticky{left:0;bottom:calc(62px + env(safe-area-inset-bottom));padding:10px 16px}}
 
 /* ── 출력 탭 ── */
-.pl{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.plist{padding:6px 18px}
+.pl{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
 .pl:last-child{border-bottom:0}
-.pl input{width:22px;height:22px;accent-color:var(--green);flex:none}
-.pl .pli{flex:1;min-width:0}
-.pl .plt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .pls{font-size:13px;color:var(--sub);margin-top:3px}
-.pl img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;background:#EEF0F2}
+.pl.dim{opacity:.45}
+.pl .pli{flex:1;min-width:0;cursor:pointer}
+.pl .plt{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .pls{font-size:13px;color:var(--sub);margin-top:4px}
+.pl .pls .w{color:#B45309}
+.pl .th{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:#EEF0F2}
+.pl .pb{display:flex;gap:6px;flex:none}
+.pl .pb button{height:42px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;background:var(--bg);color:var(--ink2)}
+.pl .pb button:hover{background:#E8EAED}
+.pl .pb button.go{background:var(--lime);color:#fff;padding:0 18px;display:flex;align-items:center;gap:6px}
+.pl .pb button.go:hover{background:var(--lime-d)}
+.pl .pb button.go svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2}
+.pl .pb button[disabled]{opacity:.5;pointer-events:none}
+@media (max-width:560px){.pl{flex-wrap:wrap}.pl .pb{width:100%}.pl .pb button{flex:1}.pl .pb button.go{flex:2;justify-content:center}}
+
+/* ── 자주 쓰는 문구 ── */
+.iw{display:flex;gap:6px;align-items:center;min-width:0}
+.iw input{flex:1;min-width:0}
+.pbtn{flex:none;height:46px;padding:0 12px;border-radius:12px;background:#E4F3FD;color:#1470B5;font-size:13px;font-weight:700}
+.pbtn:hover{background:#D3EBFC}
+.pt .iw{border-top:1px solid var(--line);gap:0}
+.pt .iw input.pcap{border-top:0}
+.pt .iw .pbtn{height:40px;border-radius:0;padding:0 10px;font-size:12px}
+.phl{display:flex;flex-direction:column;gap:8px}
+.phr{display:flex;align-items:center;gap:8px}
+.phr input{flex:1;height:50px;border:0;background:var(--bg);border-radius:14px;padding:0 16px;font-size:15px}
+.phr input:focus{background:#fff;border:1px solid var(--lime-d)}
+.phr button{flex:none;font-size:14px;color:var(--sub);padding:10px 12px;border-radius:10px}
+.phr button:hover{color:var(--red);background:#FDECEC}
+.phadd{display:flex;gap:8px;margin-bottom:14px}
+.phadd input{flex:1}
+.phadd button{flex:none;height:46px;padding:0 18px;border-radius:12px;background:var(--lime);color:#fff;font-weight:700;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:120;background:rgba(17,20,24,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet .sp{background:#fff;border-radius:22px;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden}
+.sheet .sph{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px}
+.sheet .sph b{font-size:17px}
+.sheet .sph button{font-size:14px;font-weight:600;color:var(--ink2);padding:8px 12px;border-radius:10px;background:var(--bg)}
+.sheet .sps{padding:0 20px 10px;display:flex;flex-direction:column;gap:8px}
+.sheet .savecur{height:46px;border-radius:12px;background:#E4F3FD;color:#1470B5;font-size:14px;font-weight:700;text-align:left;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .spl{overflow:auto;padding:4px 12px 16px}
+.sheet .spl button{display:block;width:100%;text-align:left;padding:14px 10px;border-radius:12px;font-size:15px;border-bottom:1px solid #F2F4F6}
+.sheet .spl button:hover{background:#F4FAFF}
+.sheet .spl .none{padding:26px 10px;text-align:center;color:var(--sub);font-size:14px}
+.sheet .spf{padding:10px 20px 16px;font-size:12px;color:var(--sub);border-top:1px solid var(--line)}
+@media (max-width:820px){.sheet{align-items:flex-end;padding:0}.sheet .sp{border-radius:22px 22px 0 0;max-height:85vh;padding-bottom:env(safe-area-inset-bottom)}}
 .tip{font-size:13px;color:var(--ink2);line-height:1.75;background:#fff;border-radius:16px;padding:16px 18px;margin-top:16px}
 .tip b{color:var(--ink)}
 .tip ol{margin:6px 0 0;padding-left:18px}
@@ -204,6 +256,7 @@ h1.hl em{font-style:normal;color:var(--green);display:block}
 <nav class="side" id="side">
   <a class="nav" href="#home" data-r="home"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 10.6a1 1 0 0 0 .6 1.8H5V20a1 1 0 0 0 1 1h4.2v-5.4h3.6V21H18a1 1 0 0 0 1-1v-7.6h1.6a1 1 0 0 0 .6-1.8z"/></svg>홈</a>
   <a class="nav" href="#print" data-r="print"><svg viewBox="0 0 24 24"><path d="M7 3h10v4H7zM5 8h14a3 3 0 0 1 3 3v5h-4v4H6v-4H2v-5a3 3 0 0 1 3-3zm3 7v3.5h8V15zm10-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>출력</a>
+  <div class="sync" id="syncBadge"><i></i><span>이 기기에만 저장</span></div>
   <a class="nav" href="#settings" data-r="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>설정</a>
 </nav>
 
@@ -227,10 +280,49 @@ const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);retu
 const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
 let toastT;function toast(m,ms=1800){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
 
+/* ───────── Firebase 설정 ─────────
+   Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹)에 나오는 값을 그대로 붙여넣으세요.
+   비워두면 이 기기 브라우저에만 저장됩니다. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD_VigDxlaAgVM3T1qX-Pd_SdzsDWMg44M",
+  authDomain: "construction-b5401.firebaseapp.com",
+  databaseURL: "https://construction-b5401-default-rtdb.firebaseio.com",
+  projectId: "construction-b5401",
+  storageBucket: "construction-b5401.firebasestorage.app",
+  messagingSenderId: "268317705133",
+  appId: "1:268317705133:web:469ea42677fa4862f55724"
+};
+const FB_ROOT='appdata/gcPhotoSheet';   // 데이터가 저장되는 위치 (규칙: appdata 읽기/쓰기 허용)
+
 /* ───────── 설정 ───────── */
 const DEF={siteName:'광주 학동 4구역 주택재개발 현장',boardSite:'학동 4구역 주택재개발 현장',boardWork:'철근콘크리트공사',pageNo:true};
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('gc-settings')||'{}'));
-const saveS=()=>localStorage.setItem('gc-settings',JSON.stringify(S));
+const saveLocalS=()=>localStorage.setItem('gc-settings',JSON.stringify(S));
+const saveS=()=>{saveLocalS();fbPushSettings()};
+/* 자주 쓰는 문구: 가나다순, 특수기호로 시작하면 맨 뒤 */
+const phSort=a=>[...new Set(a.map(x=>x.trim()).filter(Boolean))].sort((x,y)=>{
+  const sx=/^[^0-9A-Za-z가-힣]/.test(x),sy=/^[^0-9A-Za-z가-힣]/.test(y);if(sx!==sy)return sx?1:-1;return x.localeCompare(y,'ko')});
+if(!Array.isArray(S.phrases))S.phrases=['기초 철근배근','113동 주동, 주변주차장','113동 주동, 주변주차장 기초 철근배근','철근콘크리트공사'];
+S.phrases=phSort(S.phrases);
+function addPhrase(t){t=(t||'').trim();if(!t)return false;if(S.phrases.includes(t)){toast('이미 저장된 문구예요');return false}
+  S.phrases=phSort([...S.phrases,t]);saveS();toast('문구를 저장했어요');return true}
+function phrasePicker(input){
+  const sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML=`<div class="sp"><div class="sph"><b>자주 쓰는 문구</b><button class="x">닫기</button></div>
+    <div class="sps"><input type="text" class="q" placeholder="문구 찾기"><button class="savecur" hidden></button></div>
+    <div class="spl"></div><div class="spf">누르면 칸에 들어가요 · 목록 정리는 설정 탭에서</div></div>`;
+  document.body.appendChild(sh);
+  const close=()=>sh.remove();
+  sh.onclick=e=>{if(e.target===sh)close()};$('.x',sh).onclick=close;
+  const cur=input.value.trim(),sv=$('.savecur',sh);
+  const drawSave=()=>{sv.hidden=!cur||S.phrases.includes(cur);sv.textContent=`＋ 지금 입력한 “${cur}” 저장`};
+  sv.onclick=()=>{addPhrase(cur);drawSave();draw()};
+  const draw=()=>{const q=$('.q',sh).value.trim();const l=S.phrases.filter(x=>!q||x.includes(q));
+    $('.spl',sh).innerHTML=l.length?l.map(x=>`<button>${esc(x)}</button>`).join(''):`<div class="none">${S.phrases.length?'찾는 문구가 없어요':'저장된 문구가 없어요.<br>칸에 적은 뒤 ‘문구’를 눌러 저장하세요.'}</div>`;
+    $$('.spl button',sh).forEach((b,i)=>b.onclick=()=>{input.value=l[i];input.dispatchEvent(new Event('input',{bubbles:true}));close()})};
+  $('.q',sh).oninput=draw;drawSave();draw();
+}
+const PB=id=>`<button type="button" class="pbtn" data-ph="${id}">문구</button>`;
 
 /* ───────── IndexedDB (사진과 검측은 이 기기 브라우저에 저장) ───────── */
 const DB={
@@ -251,14 +343,96 @@ let CUR=sessionStorage.getItem('gc-date')||today();
 const setCur=d=>{CUR=d;sessionStorage.setItem('gc-date',d)};
 const itemsOf=d=>ITEMS.filter(i=>i.date===d).sort((a,b)=>a.created-b.created);
 const getItem=id=>ITEMS.find(i=>i.id===id);
-const saveItem=async it=>{it.updated=Date.now();await DB.put('items',it)};
+const saveItem=async it=>{it.updated=Date.now();if(FB.on)it.synced=true;await DB.put('items',it);fbPutItem(it)};
+
+/* ───────── Firebase 동기화 (Realtime Database + 익명 인증) ─────────
+   items: 검측 정보(작은 JSON) · thumbs: 목록용 작은 사진 · full: 출력용 사진
+   이 기기에는 IndexedDB로도 저장해 두어 인터넷이 끊겨도 보고 쓸 수 있습니다. */
+const FB={on:false,db:null,state:'off',msg:''};
+const fbConfigured=()=>!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL);
+function setSync(state,msg=''){
+  FB.state=state;FB.msg=msg;
+  const t={off:'이 기기에만 저장',on:'클라우드 동기화 중',wait:'연결 대기 (오프라인)',err:'동기화 오류'}[state];
+  const b=$('#syncBadge');if(b){b.className='sync '+state;$('span',b).textContent=t}
+  const x=$('#syncBox');if(x)x.outerHTML=syncBoxHTML();
+}
+function syncBoxHTML(){
+  const t={off:'연결 안 됨 · 이 기기에만 저장',on:'연결됨 · 모든 기기와 동기화',wait:'연결 대기 · 인터넷이 돌아오면 자동으로 올려요',err:'연결 오류'}[FB.state];
+  const sub=FB.state==='off'?'index.html 위쪽 FIREBASE_CONFIG에 값을 넣으면 연결돼요':FB.state==='err'?FB.msg:(FIREBASE_CONFIG.projectId||'');
+  return `<div class="sbox ${FB.state}" id="syncBox"><i></i><div>${t}<small>${esc(sub)}</small></div></div>`;
+}
+const fbRef=path=>FB.db.ref(`${FB_ROOT}/${path}`);
+const fbErr=e=>{console.error('Firebase',e);const c=e&&e.code||'';
+  setSync('err',c.includes('PERMISSION')?'권한 거부 — Realtime Database 규칙과 익명 로그인 사용 설정을 확인하세요':(e&&e.message)||String(e));
+  toast('클라우드 저장 실패 — 설정 탭에서 상태를 확인하세요',3000)};
+function fbClean(o){return JSON.parse(JSON.stringify(o))}
+function fbPutItem(it){if(FB.on)fbRef('items/'+it.id).set(fbClean(it)).catch(fbErr)}
+function fbDelItem(id){if(FB.on)fbRef('items/'+id).remove().catch(fbErr)}
+async function fbPutPhoto(rec){if(!FB.on)return;
+  try{await Promise.all([fbRef('thumbs/'+rec.id).set(await b64(rec.thumb)),fbRef('full/'+rec.id).set({d:await b64(rec.full),w:rec.w||0,h:rec.h||0})])}catch(e){fbErr(e)}}
+function fbDelPhoto(id){if(FB.on){fbRef('thumbs/'+id).remove().catch(fbErr);fbRef('full/'+id).remove().catch(fbErr)}}
+const fbPushSettings=debounce(()=>{if(!FB.on)return;
+  const {siteName,boardSite,boardWork,pageNo,phrases}=S;fbRef('settings').set(fbClean({siteName,boardSite,boardWork,pageNo,phrases,updated:Date.now()})).catch(fbErr)},500);
+async function fbGetPhoto(id,kind){
+  if(!FB.on)return null;
+  try{const v=(await fbRef((kind==='thumb'?'thumbs/':'full/')+id).get()).val();if(!v)return null;
+    const blob=await unb64(typeof v==='string'?v:v.d);
+    const r=(await DB.get('photos',id))||{id};r[kind]=blob;if(v.w){r.w=v.w;r.h=v.h}await DB.put('photos',r);return r}
+  catch(e){console.error(e);return null}
+}
+const busyEditing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.type!=='checkbox'};
+const reRender=debounce(()=>{const r=(location.hash.slice(1)||'home').split('/')[0];
+  if(r==='edit'||document.querySelector('.modal,.sheet')||busyEditing())return;route()},250);
+async function fbMergeItems(remote){
+  remote=remote||{};let changed=false;
+  for(const [id,ri] of Object.entries(remote)){
+    ri.photos=Array.isArray(ri.photos)?ri.photos.filter(Boolean):Object.values(ri.photos||{});
+    ri.board=Object.assign({site:'',work:'',loc:'',desc:'',day:''},ri.board||{});
+    const li=getItem(id);
+    if(!li){ITEMS.push(ri);await DB.put('items',ri);changed=true}
+    else if((ri.updated||0)>(li.updated||0)){Object.assign(li,ri);await DB.put('items',li);changed=true}
+    else if((li.updated||0)>(ri.updated||0))fbPutItem(li);
+  }
+  for(const li of [...ITEMS]){
+    if(remote[li.id])continue;
+    if(li.synced){ITEMS=ITEMS.filter(i=>i!==li);await DB.del('items',li.id);for(const p of li.photos){dropUrls(p.id);await DB.del('photos',p.id)}changed=true}
+    else{li.synced=true;await DB.put('items',li);fbPutItem(li);
+      for(const p of li.photos){const r=await DB.get('photos',p.id);if(r)fbPutPhoto(r)}}
+  }
+  if(changed)reRender();
+}
+function fbMergeSettings(v){
+  if(!v){fbPushSettings();return}
+  const {siteName,boardSite,boardWork,pageNo,phrases}=v;
+  Object.assign(S,{siteName,boardSite,boardWork,pageNo});S.phrases=phSort(Array.isArray(phrases)?phrases:Object.values(phrases||{}));
+  saveLocalS();reRender();
+}
+async function fbInit(){
+  if(!fbConfigured()){setSync('off');return}
+  if(!window.firebase){setSync('err','Firebase 프로그램을 불러오지 못했어요 (인터넷 연결 확인)');return}
+  setSync('wait');
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    await firebase.auth().signInAnonymously();
+    FB.db=firebase.database();FB.on=true;
+    FB.db.ref('.info/connected').on('value',sn=>{if(FB.state!=='err'||sn.val())setSync(sn.val()?'on':'wait')});
+    fbRef('items').on('value',sn=>fbMergeItems(sn.val()),fbErr);
+    fbRef('settings').on('value',sn=>fbMergeSettings(sn.val()),fbErr);
+  }catch(e){
+    const c=e.code||'';
+    setSync('err',c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation'?'익명 로그인이 꺼져 있어요 — Authentication → Sign-in method → 익명 사용 설정':c==='auth/invalid-api-key'?'apiKey 값이 잘못됐어요':(e.message||c));
+    console.error(e);
+  }
+}
 
 /* 사진 URL 캐시 */
 const URLS=new Map();
 async function purl(id,kind='thumb'){
   const k=id+':'+kind;if(URLS.has(k))return URLS.get(k);
-  const r=await DB.get('photos',id);if(!r)return '';
-  const u=URL.createObjectURL(r[kind]||r.full);URLS.set(k,u);return u;
+  let r=await DB.get('photos',id);
+  if(!r||!r[kind]){const c=await fbGetPhoto(id,kind);if(c)r=c}
+  if(!r)return '';const b=r[kind]||r.full||r.thumb;if(!b)return '';
+  const u=URL.createObjectURL(b);URLS.set(k,u);return u;
 }
 function dropUrls(id){for(const k of ['thumb','full']){const u=URLS.get(id+':'+k);if(u){URL.revokeObjectURL(u);URLS.delete(id+':'+k)}}}
 async function hydrate(root,kind='thumb'){
@@ -267,7 +441,7 @@ async function hydrate(root,kind='thumb'){
     if(u){im.src=u;try{await im.decode()}catch(e){}}}));
 }
 
-/* 사진 줄이기: 긴 변 2400px(A4 사진칸 300dpi 수준), 썸네일 480px */
+/* 사진 줄이기: 긴 변 1800px(A4 사진칸 약 270dpi), 썸네일 400px — 클라우드 용량을 아끼려고 줄여서 저장 */
 async function loadBitmap(file){
   try{return await createImageBitmap(file,{imageOrientation:'from-image'})}
   catch(e){const u=URL.createObjectURL(file);const im=new Image();im.src=u;await im.decode();return im}
@@ -279,12 +453,12 @@ function toJpeg(src,max,q){
   return new Promise(r=>c.toBlob(r,'image/jpeg',q));
 }
 async function rotatePhoto(id){
-  const r=await DB.get('photos',id);if(!r)return;
+  let r=await DB.get('photos',id);if(!r||!r.full)r=await fbGetPhoto(id,'full');if(!r||!r.full)return;
   const bmp=await loadBitmap(r.full),w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
   const c=document.createElement('canvas');c.width=h;c.height=w;const x=c.getContext('2d');
   x.translate(h,0);x.rotate(Math.PI/2);x.drawImage(bmp,0,0);
-  r.full=await new Promise(res=>c.toBlob(res,'image/jpeg',.9));r.thumb=await toJpeg(c,480,.8);r.w=h;r.h=w;
-  await DB.put('photos',r);dropUrls(id);
+  r.full=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));r.thumb=await toJpeg(c,400,.78);r.w=h;r.h=w;
+  await DB.put('photos',r);dropUrls(id);fbPutPhoto(r);
 }
 async function addPhotos(it,files){
   files=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
@@ -293,9 +467,9 @@ async function addPhotos(it,files){
     toast(`사진 정리 중… ${++n}/${files.length}`,60000);
     try{
       const bmp=await loadBitmap(f);
-      const full=await toJpeg(bmp,2400,.88),thumb=await toJpeg(bmp,480,.8);
-      const id=uid();
-      await DB.put('photos',{id,full,thumb,w:bmp.width||bmp.naturalWidth,h:bmp.height||bmp.naturalHeight});
+      const full=await toJpeg(bmp,1800,.82),thumb=await toJpeg(bmp,400,.78);
+      const id=uid(),rec={id,full,thumb,w:bmp.width||bmp.naturalWidth,h:bmp.height||bmp.naturalHeight};
+      await DB.put('photos',rec);fbPutPhoto(rec);
       it.photos.push({id,fit:'cover',board:true,caption:''});
     }catch(e){console.error(e);toast(`${f.name} 을(를) 읽지 못했어요`)}
   }
@@ -457,7 +631,7 @@ function pickFiles(cb){
 
 /* ───────── 화면: 검측 수정 ───────── */
 function datalist(id,field){
-  const vals=[...new Set(ITEMS.map(i=>(i.board[field]||'').trim()).filter(Boolean))].slice(0,40);
+  const vals=[...new Set([...(['loc','desc','work'].includes(field)?S.phrases:[]),...ITEMS.map(i=>(i.board[field]||'').trim()).filter(Boolean)])].slice(0,80);
   return `<datalist id="${id}">${vals.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
 }
 function renderEdit(id){
@@ -473,13 +647,14 @@ function renderEdit(id){
     <div class="card">
       <div class="sh">사진 오른쪽 아래 표 <button class="chip" id="copyPrev">지난 검측 불러오기</button></div>
       <div class="hint">사진마다 오른쪽 아래에 들어가는 표입니다. 글자가 길면 출력할 때 자동으로 작게 맞춰요.</div>
-      ${LABELS.map(([k,f])=>`<div class="frow"><label for="b-${f}">${k}</label><input type="text" id="b-${f}" data-f="${f}" list="dl-${f}" value="${esc(it.board[f])}" autocomplete="off"></div>`).join('')}
+      ${LABELS.map(([k,f])=>`<div class="frow"><label for="b-${f}">${k}</label><div class="iw"><input type="text" id="b-${f}" data-f="${f}" list="dl-${f}" value="${esc(it.board[f])}" autocomplete="off">${['work','loc','desc'].includes(f)?PB('b-'+f):''}</div></div>`).join('')}
       ${LABELS.map(([k,f])=>datalist('dl-'+f,f)).join('')}
       <label class="chk"><input type="checkbox" id="dayAuto" ${it.dayAuto?'checked':''}>일자는 검측일자 따라가기</label>
     </div>
     <div class="card">
       <div class="sh">사진 아래 ‘내용’ 칸</div>
-      <input type="text" id="fCap" value="${esc(it.caption)}" placeholder="예) 113동 주동, 주변주차장 기초 철근배근">
+      <datalist id="dl-cap">${S.phrases.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+      <div class="iw"><input type="text" id="fCap" list="dl-cap" autocomplete="off" value="${esc(it.caption)}" placeholder="예) 113동 주동, 주변주차장 기초 철근배근">${PB('fCap')}</div>
       <label class="chk"><input type="checkbox" id="capAuto" ${it.captionAuto?'checked':''}>위치 + 내용으로 자동 채우기</label>
     </div>
     <div class="card">
@@ -493,6 +668,8 @@ function renderEdit(id){
     </div>`;
   $('#stickyHost').innerHTML=`<div class="sticky"><div class="in"><button class="big ghost" id="pvAll">전체 미리보기</button><button class="big" id="prt">출력</button></div></div>`;
 
+  v.onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;
+    const inp=b.dataset.ph==='pcap'?$('.pcap',b.closest('.pt')):$('#'+b.dataset.ph);if(inp)phrasePicker(inp)};
   const save=debounce(()=>saveItem(it),300);
   const live=debounce(()=>livePreview($('#live'),it),250);
   const syncCap=()=>{if(it.captionAuto){it.caption=autoCaption(it);$('#fCap').value=it.caption}};
@@ -514,8 +691,8 @@ function renderEdit(id){
   };
   $('#delItem').onclick=async()=>{
     if(!confirm(`이 검측과 사진 ${it.photos.length}장을 지울까요?\n지우면 되돌릴 수 없어요.`))return;
-    for(const p of it.photos){dropUrls(p.id);await DB.del('photos',p.id)}
-    await DB.del('items',it.id);ITEMS=ITEMS.filter(i=>i.id!==it.id);toast('삭제했어요');location.hash='#home';
+    for(const p of it.photos){dropUrls(p.id);await DB.del('photos',p.id);fbDelPhoto(p.id)}
+    await DB.del('items',it.id);fbDelItem(it.id);ITEMS=ITEMS.filter(i=>i.id!==it.id);toast('삭제했어요');location.hash='#home';
   };
   $('#pvAll').onclick=()=>preview([it],it.caption||'검측');
   $('#prt').onclick=()=>doPrint([it]);
@@ -529,7 +706,7 @@ function renderEdit(id){
       <div class="pa"><button data-a="l" title="앞으로">◀</button><button data-a="r" title="뒤로">▶</button>
         <button data-a="rot" title="오른쪽으로 90° 회전">↻</button><button data-a="fit">${p.fit==='contain'?'전체':'채움'}</button>
         <button data-a="bd" class="${p.board===false?'off':''}">표</button><button data-a="x">삭제</button></div>
-      <input type="text" class="pcap" placeholder="내용 (비우면 위 기본값)" value="${esc(p.caption)}"></div>`).join('')
+      <div class="iw"><input type="text" class="pcap" list="dl-cap" autocomplete="off" placeholder="내용 (비우면 위 기본값)" value="${esc(p.caption)}">${PB('pcap')}</div></div>`).join('')
       +`<button class="addt" id="addt"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>사진 추가</button>`;
     hydrate(g);
     $('#addt').onclick=()=>pickFiles(async files=>{await addPhotos(it,files);drawGrid();live()});
@@ -543,7 +720,7 @@ function renderEdit(id){
         else if(a==='rot'){toast('회전 중…',10000);await rotatePhoto(p.id);toast('돌렸어요')}
         else if(a==='fit'){p.fit=p.fit==='contain'?'cover':'contain';toast(p.fit==='contain'?'사진 전체가 보이게 (여백 생김)':'칸을 꽉 채우게 (가장자리 잘림)')}
         else if(a==='bd'){p.board=p.board===false;toast(p.board?'이 사진에 표를 넣어요':'이 사진은 표 없이 출력해요')}
-        else if(a==='x'){if(!confirm('이 사진을 지울까요?'))return;it.photos.splice(i,1);dropUrls(p.id);await DB.del('photos',p.id)}
+        else if(a==='x'){if(!confirm('이 사진을 지울까요?'))return;it.photos.splice(i,1);dropUrls(p.id);await DB.del('photos',p.id);fbDelPhoto(p.id)}
         else return;
         await saveItem(it);drawGrid();live();
       });
@@ -552,38 +729,38 @@ function renderEdit(id){
   drawGrid();livePreview($('#live'),it);
 }
 
-/* ───────── 화면: 출력 ───────── */
-let SEL=null;
+/* ───────── 화면: 출력 (사진대지별 출력 버튼) ───────── */
+const ICON_PRT='<svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>';
 function renderPrint(){
-  const v=$('#view'),list=itemsOf(CUR).filter(i=>i.photos.length);
-  if(!SEL||SEL.date!==CUR)SEL={date:CUR,ids:new Set(list.map(i=>i.id))};
-  const chosen=()=>list.filter(i=>SEL.ids.has(i.id));
+  const v=$('#view'),all=itemsOf(CUR),ok=all.filter(i=>i.photos.length);
+  const pages=ok.reduce((a,i)=>a+pagesOf(i),0);
   v.innerHTML=`${dateNav()}
-    <h1 class="hl">출력할 검측을<em>골라주세요</em></h1>
-    <div class="card" id="plist">${list.length?'':'<div class="empty">이 날 사진이 있는 검측이 없어요</div>'}</div>
-    <div class="psub" id="psum"></div>
-    <button class="big" id="goPrint">PDF로 출력</button>
-    <button class="big ghost" id="goPv">미리보기</button>
+    <h1 class="hl">뽑을 수 있는 사진대지<em>${ok.length}건</em></h1>
+    <div class="psub">${ok.length?'목록마다 있는 출력 버튼을 누르면 그 사진대지만 PDF로 나와요':'이 날 사진이 올라간 검측이 없어요'}</div>
+    ${ok.length>1?`<button class="big" id="allPrint">${ICON_PRT}전체 한 파일로 출력 <span style="opacity:.85;font-weight:600">${ok.length}건 · ${pages}페이지</span></button>`:''}
+    <div class="seclbl">사진대지 목록</div>
+    <div class="card plist" id="plist">${all.length?'':'<div class="empty">등록된 검측이 없어요</div>'}</div>
     <div class="tip"><b>인쇄 창에서 한 번만 확인해 주세요</b>
       <ol><li>대상(프린터): <b>PDF로 저장</b></li>
       <li>용지: <b>A4</b> · 배율: <b>기본(100%)</b> · 여백: <b>기본값</b> 또는 <b>없음</b></li>
       <li>설정 더보기 → <b>머리글 및 바닥글 끄기</b>, <b>배경 그래픽 켜기</b></li></ol>
       파일 이름은 ‘사진대지_내용_날짜’로 잡혀요.</div>`;
   bindDateNav(v,renderPrint);
+  const ap=$('#allPrint');if(ap)ap.onclick=()=>doPrint(ok);
   const pl=$('#plist');
-  for(const it of list){
-    const row=document.createElement('label');row.className='pl';
-    row.innerHTML=`<input type="checkbox" ${SEL.ids.has(it.id)?'checked':''}><div class="pli"><div class="plt">${esc(it.caption||'내용 미입력')}</div>
-      <div class="pls">사진 ${it.photos.length}장 · ${pagesOf(it)}페이지${missing(it).length?' · '+missing(it).join(', ')+' 필요':''}</div></div><img data-pid="${it.photos[0].id}" alt="">`;
-    $('input',row).onchange=e=>{e.target.checked?SEL.ids.add(it.id):SEL.ids.delete(it.id);sum()};
+  for(const it of all){
+    const n=it.photos.length,m=missing(it).filter(x=>x!=='사진'),cap=it.caption||autoCaption(it)||'내용 미입력';
+    const row=document.createElement('div');row.className='pl'+(n?'':' dim');
+    row.innerHTML=`${n?`<img class="th" data-pid="${it.photos[0].id}" alt="">`:'<div class="th"></div>'}
+      <div class="pli"><div class="plt">${esc(cap)}</div>
+      <div class="pls">${n?`사진 ${n}장 · A4 ${pagesOf(it)}페이지`:'사진 없음'}${n&&m.length?` · <span class="w">${m.join(', ')} 미입력</span>`:''}</div></div>
+      <div class="pb"><button data-a="pv" ${n?'':'disabled'}>미리보기</button><button class="go" data-a="pr" ${n?'':'disabled'}>${ICON_PRT}출력</button></div>`;
+    $('.pli',row).onclick=()=>location.hash='#edit/'+it.id;
+    $('[data-a=pv]',row).onclick=()=>preview([it],cap);
+    $('[data-a=pr]',row).onclick=()=>doPrint([it]);
     pl.appendChild(row);
   }
   hydrate(pl);
-  const sum=()=>{const c=chosen();$('#psum').textContent=c.length?`선택 ${c.length}건 · 사진 ${c.reduce((a,i)=>a+i.photos.length,0)}장 · A4 ${c.reduce((a,i)=>a+pagesOf(i),0)}페이지`:'출력할 검측을 선택해 주세요';
-    $('#goPrint').disabled=!c.length;$('#goPv').disabled=!c.length};
-  sum();
-  $('#goPrint').onclick=()=>doPrint(chosen());
-  $('#goPv').onclick=()=>preview(chosen());
 }
 
 /* ───────── 화면: 설정 ───────── */
@@ -600,20 +777,43 @@ function renderSettings(){
       <label class="chk"><input type="checkbox" id="sPno" ${S.pageNo?'checked':''}>오른쪽 아래 쪽번호(1/3) 출력</label>
     </div>
     <div class="card">
+      <div class="sh">클라우드 동기화 (Firebase)</div>
+      ${syncBoxHTML()}
+      <div class="hint" style="margin:12px 0 0">연결되면 사진·검측·문구가 모든 기기에 같이 보여요. 인터넷이 끊겨도 이 기기에 먼저 저장했다가 다시 연결되면 올려요.</div>
+    </div>
+    <div class="card">
+      <div class="sh">자주 쓰는 문구 <small id="phn"></small></div>
+      <div class="hint">위치·내용·사진 아래 ‘내용’ 칸 옆 <b>문구</b> 버튼으로 바로 넣을 수 있어요. 가나다순으로 정렬돼요.</div>
+      <div class="phadd"><input type="text" id="phNew" placeholder="새 문구 입력 (예: 기초 철근배근)"><button id="phAdd">추가</button></div>
+      <div class="phl" id="phl"></div>
+    </div>
+    <div class="card">
       <div class="sh">백업</div>
-      <div class="hint">사진과 검측은 이 기기의 브라우저에만 저장돼요. 기기를 바꾸거나 방문 기록을 지우기 전에 백업 파일로 받아두세요.</div>
+      <div class="hint">클라우드와 별개로, 지금 이 기기에 있는 사진·검측을 파일 하나로 받아둘 수 있어요.</div>
       <div class="sbtns"><button class="sbtn" id="bk">백업 파일 받기</button><button class="sbtn" id="rs">백업 불러오기</button>
         <button class="sbtn red" id="wipe">전체 삭제</button></div>
       <input type="file" id="rsf" accept=".json,application/json" hidden>
       <div class="hint" id="usage" style="margin:12px 0 0"></div>
     </div>`;
   const up=()=>{S.siteName=$('#sSite').value;S.boardSite=$('#sBSite').value;S.boardWork=$('#sBWork').value;S.pageNo=$('#sPno').checked;saveS()};
-  $$('input',v).forEach(i=>i.addEventListener(i.type==='checkbox'?'change':'input',up));
+  ['#sSite','#sBSite','#sBWork','#sPno'].forEach(q=>{const i=$(q);i.addEventListener(i.type==='checkbox'?'change':'input',up)});
+  const drawPh=()=>{
+    $('#phn').textContent=`${S.phrases.length}개`;
+    $('#phl').innerHTML=S.phrases.length?S.phrases.map((x,i)=>`<div class="phr"><input type="text" value="${esc(x)}" data-i="${i}"><button data-del="${i}">삭제</button></div>`).join(''):'<div class="empty" style="padding:18px">저장된 문구가 없어요</div>';
+    $$('#phl input').forEach(inp=>inp.onchange=()=>{const t=inp.value.trim(),i=+inp.dataset.i;
+      if(!t){drawPh();return}S.phrases[i]=t;S.phrases=phSort(S.phrases);saveS();drawPh();toast('수정했어요')});
+    $$('#phl [data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;
+      if(!confirm(`“${S.phrases[i]}” 문구를 지울까요?`))return;S.phrases.splice(i,1);saveS();drawPh()});
+  };
+  const add=()=>{if(addPhrase($('#phNew').value)){$('#phNew').value='';drawPh()}};
+  $('#phAdd').onclick=add;$('#phNew').onkeydown=e=>{if(e.key==='Enter')add()};
+  drawPh();
   $('#bk').onclick=backup;
   $('#rs').onclick=()=>$('#rsf').click();
   $('#rsf').onchange=e=>{if(e.target.files[0])restore(e.target.files[0])};
   $('#wipe').onclick=async()=>{
-    if(!confirm(`검측 ${ITEMS.length}건과 사진을 모두 지울까요?\n지우면 되돌릴 수 없어요.`))return;
+    if(!confirm(FB.on?`검측 ${ITEMS.length}건과 사진을 모두 지울까요?\n클라우드에 연결돼 있어서 다른 기기에서도 모두 지워져요. 되돌릴 수 없어요.`:`검측 ${ITEMS.length}건과 사진을 모두 지울까요?\n지우면 되돌릴 수 없어요.`))return;
+    if(FB.on){try{await Promise.all(['items','thumbs','full'].map(k=>fbRef(k).remove()))}catch(e){fbErr(e);return}}
     await DB.clear('items');await DB.clear('photos');ITEMS=[];URLS.forEach(u=>URL.revokeObjectURL(u));URLS.clear();toast('모두 지웠어요');renderSettings();
   };
   const n=ITEMS.reduce((a,i)=>a+i.photos.length,0);
@@ -636,8 +836,8 @@ async function restore(file){
     const d=JSON.parse(await file.text());if(d.app!=='gc-photo-sheet')throw 0;
     if(!confirm(`백업의 검측 ${d.items.length}건을 불러올까요?\n같은 검측은 백업 내용으로 바뀌고, 나머지는 그대로 둬요.`))return;
     toast('불러오는 중…',60000);
-    for(const p of d.photos)await DB.put('photos',{id:p.id,w:p.w,h:p.h,full:await unb64(p.full),thumb:await unb64(p.thumb)});
-    for(const it of d.items)await DB.put('items',it);
+    for(const p of d.photos){const rec={id:p.id,w:p.w,h:p.h,full:await unb64(p.full),thumb:await unb64(p.thumb)};await DB.put('photos',rec);await fbPutPhoto(rec)}
+    for(const it of d.items){it.synced=FB.on;await DB.put('items',it);fbPutItem(it)}
     ITEMS=await DB.all('items');toast(`검측 ${d.items.length}건을 불러왔어요`);renderSettings();
   }catch(e){toast('백업 파일을 읽지 못했어요')}
 }
@@ -645,7 +845,7 @@ async function restore(file){
 /* ───────── 라우터 ───────── */
 function route(){
   const h=location.hash.slice(1)||'home',[r,arg]=h.split('/');
-  $('#stickyHost').innerHTML='';
+  $('#stickyHost').innerHTML='';$('#view').onclick=null;
   const tab=r==='edit'?'home':r;
   $$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.r===tab));
   if(r==='edit')renderEdit(arg);
@@ -659,7 +859,7 @@ addEventListener('hashchange',route);
   try{await DB.open();ITEMS=await DB.all('items')}
   catch(e){$('#view').innerHTML='<div class="card empty">이 브라우저에서는 저장소를 열 수 없어요.<br>사생활 보호(시크릿) 모드라면 일반 모드로 열어주세요.</div>';return}
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
-  route();
+  route();fbInit();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
