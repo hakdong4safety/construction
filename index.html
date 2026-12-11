@@ -119,7 +119,7 @@ h1.hl em{font-style:normal;color:var(--green);display:block}
 .pt .pi img{width:100%;height:100%;object-fit:cover;display:block}
 .pt .pi img.ct{object-fit:contain;background:#fff}
 .pt .pn{position:absolute;left:8px;top:8px;background:rgba(25,31,40,.75);color:#fff;font-size:12px;font-weight:700;border-radius:7px;padding:3px 7px}
-.pt .bdm{position:absolute;right:3%;bottom:0;width:55%;height:34%;background:rgba(255,255,255,.92);border:1px solid #333}
+.pt .bdm{position:absolute;right:.5%;bottom:0;width:55%;height:34%;transform:scale(var(--bds,1));transform-origin:100% 100%;background:rgba(255,255,255,.92);border:1px solid #333}
 .pt .pa{display:flex;border-top:1px solid var(--line)}
 .pt .pa button{flex:1;height:36px;font-size:12px;font-weight:600;color:var(--ink2);border-right:1px solid var(--line)}
 .pt .pa button:last-child{border-right:0;color:var(--red)}
@@ -230,7 +230,7 @@ h1.hl em{font-style:normal;color:var(--green);display:block}
 .pg .cap{height:11.3mm;display:flex;border-top:.25mm solid #000;font-size:10.7pt;line-height:1}
 .pg .cap .cl{width:37.7mm;border-right:.25mm solid #000;display:flex;align-items:center;justify-content:center;white-space:pre}
 .pg .cap .cv{flex:1;display:flex;align-items:center;justify-content:center;padding:0 2mm;white-space:nowrap;overflow:hidden}
-.pg .bd{position:absolute;right:.6mm;bottom:0;width:95.7mm;height:36.1mm;background:#fff;border:.3mm solid #000;display:flex;flex-direction:column}
+.pg .bd{position:absolute;right:.6mm;bottom:0;width:95.7mm;height:36.1mm;transform:scale(var(--bds,1));transform-origin:100% 100%;background:#fff;border:.3mm solid #000;display:flex;flex-direction:column}
 .pg .br{flex:1;display:flex;min-height:0}
 .pg .br+.br{border-top:.25mm solid #000}
 .pg .bk{width:25.6mm;border-right:.25mm solid #000;display:flex;align-items:center;justify-content:center;
@@ -295,7 +295,7 @@ const FIREBASE_CONFIG = {
 const FB_ROOT='appdata/gcPhotoSheet';   // 데이터가 저장되는 위치 (규칙: appdata 읽기/쓰기 허용)
 
 /* ───────── 설정 ───────── */
-const DEF={siteName:'광주 학동 4구역 주택재개발 현장',boardSite:'학동 4구역 주택재개발 현장',boardWork:'철근콘크리트공사',pageNo:true};
+const DEF={siteName:'광주 학동 4구역 주택재개발 현장',boardSite:'학동 4구역 주택재개발 현장',boardWork:'철근콘크리트공사',pageNo:true,boardScale:0.577};
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('gc-settings')||'{}'));
 const saveLocalS=()=>localStorage.setItem('gc-settings',JSON.stringify(S));
 const saveS=()=>{saveLocalS();fbPushSettings()};
@@ -372,7 +372,7 @@ async function fbPutPhoto(rec){if(!FB.on)return;
   try{await Promise.all([fbRef('thumbs/'+rec.id).set(await b64(rec.thumb)),fbRef('full/'+rec.id).set({d:await b64(rec.full),w:rec.w||0,h:rec.h||0})])}catch(e){fbErr(e)}}
 function fbDelPhoto(id){if(FB.on){fbRef('thumbs/'+id).remove().catch(fbErr);fbRef('full/'+id).remove().catch(fbErr)}}
 const fbPushSettings=debounce(()=>{if(!FB.on)return;
-  const {siteName,boardSite,boardWork,pageNo,phrases}=S;fbRef('settings').set(fbClean({siteName,boardSite,boardWork,pageNo,phrases,updated:Date.now()})).catch(fbErr)},500);
+  const {siteName,boardSite,boardWork,pageNo,phrases,boardScale}=S;fbRef('settings').set(fbClean({siteName,boardSite,boardWork,pageNo,phrases,boardScale,updated:Date.now()})).catch(fbErr)},500);
 async function fbGetPhoto(id,kind){
   if(!FB.on)return null;
   try{const v=(await fbRef((kind==='thumb'?'thumbs/':'full/')+id).get()).val();if(!v)return null;
@@ -403,8 +403,8 @@ async function fbMergeItems(remote){
 }
 function fbMergeSettings(v){
   if(!v){fbPushSettings();return}
-  const {siteName,boardSite,boardWork,pageNo,phrases}=v;
-  Object.assign(S,{siteName,boardSite,boardWork,pageNo});S.phrases=phSort(Array.isArray(phrases)?phrases:Object.values(phrases||{}));
+  const {siteName,boardSite,boardWork,pageNo,phrases,boardScale}=v;
+  for(const [k,x] of Object.entries({siteName,boardSite,boardWork,pageNo,boardScale}))if(x!==undefined&&x!==null)S[k]=x;S.phrases=phSort(Array.isArray(phrases)?phrases:Object.values(phrases||{}));
   saveLocalS();reRender();
 }
 async function fbInit(){
@@ -498,8 +498,9 @@ function slotHTML(it,ph){
   return `<div class="slot"><div class="ph"><img data-pid="${ph.id}" data-kind="full" class="${ph.fit==='contain'?'ct':''}" alt="">${board}</div>
     <div class="cap"><div class="cl">내  용</div><div class="cv fit">${esc(cap)}</div></div></div>`;
 }
+const bdScale=()=>{const k=+S.boardScale;return k>0&&k<=1?k:0.577};
 function pageHTML(pg){
-  return `<div class="pg"><div class="tb">
+  return `<div class="pg" style="--bds:${bdScale()}"><div class="tb">
     <div class="hd"><div class="ttl">사   진   대   지</div><div class="site"><span class="k">■공사명: </span><span class="v">${esc(S.siteName)}</span></div></div>
     ${slotHTML(pg.item,pg.slots[0])}${slotHTML(pg.item,pg.slots[1])}
   </div>${S.pageNo?`<div class="pno">${pg.no}/${pg.total}</div>`:''}</div>`;
@@ -701,7 +702,7 @@ function renderEdit(id){
     const g=$('#pgrid');
     $('#pcount').textContent=`${it.photos.length}장 · A4 ${pagesOf(it)}페이지`;
     g.innerHTML=it.photos.map((p,i)=>`<div class="pt" data-i="${i}">
-      <div class="pi"><img data-pid="${p.id}" class="${p.fit==='contain'?'ct':''}" alt="">${p.board!==false?'<div class="bdm"></div>':''}
+      <div class="pi"><img data-pid="${p.id}" class="${p.fit==='contain'?'ct':''}" alt="">${p.board!==false?`<div class="bdm" style="--bds:${bdScale()}"></div>`:''}
         <div class="pn">${Math.floor(i/2)+1}페이지 ${i%2?'아래':'위'}</div></div>
       <div class="pa"><button data-a="l" title="앞으로">◀</button><button data-a="r" title="뒤로">▶</button>
         <button data-a="rot" title="오른쪽으로 90° 회전">↻</button><button data-a="fit">${p.fit==='contain'?'전체':'채움'}</button>
@@ -774,6 +775,12 @@ function renderSettings(){
       <div class="frow"><label>표 공사명</label><input type="text" id="sBSite" value="${esc(S.boardSite)}"></div>
       <div class="frow"><label>표 공종</label><input type="text" id="sBWork" value="${esc(S.boardWork)}"></div>
       <div class="hint" style="margin:0 0 6px 120px">새 검측을 만들 때 사진 오른쪽 아래 표에 미리 채워져요</div>
+      <div class="frow" style="margin-top:14px"><label>사진 위 표 크기</label>
+        <select id="sBds" style="height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-size:15px">
+          ${[[1,'원래 크기 (엑셀 양식)'],[0.707,'넓이 1/2 (가로·세로 71%)'],[0.577,'넓이 1/3 (가로·세로 58%) · 기본'],[0.5,'가로·세로 1/2'],[0.333,'가로·세로 1/3 (글씨 아주 작음)']]
+            .map(([k,t])=>`<option value="${k}" ${Math.abs(bdScale()-k)<.005?'selected':''}>${t}</option>`).join('')}
+        </select></div>
+      <div class="hint" style="margin:0 0 10px 120px">사진 오른쪽 아래 표를 글씨까지 같이 줄여요. 오른쪽 아래 모서리는 그대로예요.</div>
       <label class="chk"><input type="checkbox" id="sPno" ${S.pageNo?'checked':''}>오른쪽 아래 쪽번호(1/3) 출력</label>
     </div>
     <div class="card">
@@ -795,8 +802,8 @@ function renderSettings(){
       <input type="file" id="rsf" accept=".json,application/json" hidden>
       <div class="hint" id="usage" style="margin:12px 0 0"></div>
     </div>`;
-  const up=()=>{S.siteName=$('#sSite').value;S.boardSite=$('#sBSite').value;S.boardWork=$('#sBWork').value;S.pageNo=$('#sPno').checked;saveS()};
-  ['#sSite','#sBSite','#sBWork','#sPno'].forEach(q=>{const i=$(q);i.addEventListener(i.type==='checkbox'?'change':'input',up)});
+  const up=()=>{S.siteName=$('#sSite').value;S.boardSite=$('#sBSite').value;S.boardWork=$('#sBWork').value;S.pageNo=$('#sPno').checked;S.boardScale=+$('#sBds').value;saveS()};
+  ['#sSite','#sBSite','#sBWork','#sPno','#sBds'].forEach(q=>{const i=$(q);i.addEventListener(i.type==='checkbox'||i.tagName==='SELECT'?'change':'input',up)});
   const drawPh=()=>{
     $('#phn').textContent=`${S.phrases.length}개`;
     $('#phl').innerHTML=S.phrases.length?S.phrases.map((x,i)=>`<div class="phr"><input type="text" value="${esc(x)}" data-i="${i}"><button data-del="${i}">삭제</button></div>`).join(''):'<div class="empty" style="padding:18px">저장된 문구가 없어요</div>';
