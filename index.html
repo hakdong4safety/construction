@@ -58,6 +58,15 @@ main{margin-left:232px;min-height:100vh;padding:28px 24px 120px}
 }
 
 /* ── 공통 ── */
+.ztabs{display:flex;gap:4px;background:#E6E8EB;border-radius:14px;padding:4px;margin:0 0 22px}
+.ztabs button{flex:1;height:44px;border-radius:11px;font-size:16px;font-weight:700;color:#6B7684;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s}
+.ztabs button:hover{color:var(--ink)}
+.ztabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ztabs b{font-size:12px;font-weight:700;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#D5D9DE;color:#4E5968;display:inline-grid;place-items:center}
+.ztabs button.on b{background:var(--lime);color:#fff}
+.zsel{display:flex;gap:8px;margin-top:10px}
+.zsel button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;color:var(--ink2)}
+.zsel button.on{border-color:var(--lime-d);background:#E4F3FD;color:#1470B5}
 .datenav{display:flex;align-items:center;gap:6px;margin:0 0 22px 4px;color:var(--ink2);font-size:15px;font-weight:600}
 .datenav button{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}
 .datenav button:hover{background:#E8EAED}
@@ -341,7 +350,17 @@ const DB={
 let ITEMS=[];
 let CUR=sessionStorage.getItem('gc-date')||today();
 const setCur=d=>{CUR=d;sessionStorage.setItem('gc-date',d)};
-const itemsOf=d=>ITEMS.filter(i=>i.date===d).sort((a,b)=>a.created-b.created);
+/* 공구 탭 (예전 검측처럼 공구가 없으면 1공구) */
+const ZONES=['1공구','2공구'];
+let ZONE=localStorage.getItem('gc-zone');if(!ZONES.includes(ZONE))ZONE=ZONES[0];
+const setZone=z=>{ZONE=z;localStorage.setItem('gc-zone',z)};
+const zoneOf=it=>ZONES.includes(it.zone)?it.zone:ZONES[0];
+const itemsOf=(d,z=ZONE)=>ITEMS.filter(i=>i.date===d&&zoneOf(i)===z).sort((a,b)=>a.created-b.created);
+function zoneTabs(){
+  return `<div class="ztabs" role="tablist">${ZONES.map(z=>{const n=itemsOf(CUR,z).length;
+    return `<button role="tab" data-z="${z}" class="${z===ZONE?'on':''}" aria-selected="${z===ZONE}">${z}${n?`<b>${n}</b>`:''}</button>`}).join('')}</div>`;
+}
+function bindZoneTabs(root,re){$$('[data-z]',root).forEach(b=>b.onclick=()=>{if(b.dataset.z!==ZONE){setZone(b.dataset.z);re()}})}
 const getItem=id=>ITEMS.find(i=>i.id===id);
 const saveItem=async it=>{it.updated=Date.now();if(FB.on)it.synced=true;await DB.put('items',it);fbPutItem(it)};
 
@@ -482,7 +501,7 @@ const pagesOf=it=>Math.ceil(it.photos.length/2);
 const missing=it=>{const m=[];if(!it.photos.length)m.push('사진');if(!it.board.loc?.trim())m.push('위치');if(!it.board.desc?.trim())m.push('내용');return m};
 function newItem(date){
   const prev=[...ITEMS].sort((a,b)=>b.updated-a.updated)[0];
-  return{id:uid(),date,created:Date.now(),updated:Date.now(),
+  return{id:uid(),date,zone:ZONE,created:Date.now(),updated:Date.now(),
     board:{site:S.boardSite,work:prev?.board.work||S.boardWork,loc:'',desc:'',day:date},
     dayAuto:true,caption:'',captionAuto:true,photos:[]};
 }
@@ -533,7 +552,8 @@ async function doPrint(list){
   const root=$('#printRoot');
   await renderPagesInto(root,buildPages(list));
   const old=document.title;
-  document.title=list.length===1?safeName(`사진대지_${list[0].caption||'검측'}_${list[0].date}`):safeName(`사진대지_${list[0].date}_${list.length}건`);
+  const zn=zoneOf(list[0]);
+  document.title=list.length===1?safeName(`사진대지_${zn}_${list[0].caption||'검측'}_${list[0].date}`):safeName(`사진대지_${zn}_${list[0].date}_${list.length}건`);
   $('#toast').classList.remove('on');
   await new Promise(r=>setTimeout(r,60));
   window.print();
@@ -587,18 +607,18 @@ function renderHome(){
   const ready=list.filter(i=>!missing(i).length).length;
   const day=isToday?'오늘':'이 날';
   let h1,pct;
-  if(!list.length){h1=`${day} 검측 사진을<em>올려볼까요</em>`;pct=0}
-  else if(ready===list.length){h1=`${day} 사진대지를<em>다 준비했어요</em>`;pct=100}
-  else{h1=`검측 ${list.length}건 중<em>${ready}건 준비됐어요</em>`;pct=Math.round(ready/list.length*100)}
-  v.innerHTML=`${dateNav()}
+  if(!list.length){h1=`${day} ${ZONE} 검측 사진을<em>올려볼까요</em>`;pct=0}
+  else if(ready===list.length){h1=`${day} ${ZONE} 사진대지를<em>다 준비했어요</em>`;pct=100}
+  else{h1=`${ZONE} 검측 ${list.length}건 중<em>${ready}건 준비됐어요</em>`;pct=Math.round(ready/list.length*100)}
+  v.innerHTML=`${zoneTabs()}${dateNav()}
     <h1 class="hl">${h1}</h1>
     <div class="prog"><i style="width:${pct}%"></i></div>
     <div class="psub">${list.length?`모두 ${photos}장 · A4 ${pages}페이지 · 출력 버튼으로 바로 뽑을 수 있어요`:'사진을 올리면 엑셀 사진대지 양식 그대로 A4로 출력돼요'}</div>
     <button class="big" id="upBtn">${ICON_CAM}사진 올리기</button>
-    ${list.length>1?`<button class="big ghost" id="allPrint">이 날 검측 ${list.length}건 한 번에 출력</button>`:''}
-    <div class="seclbl">검측 목록</div>
+    ${list.length>1?`<button class="big ghost" id="allPrint">${ZONE} 검측 ${list.length}건 한 번에 출력</button>`:''}
+    <div class="seclbl">${ZONE} 검측 목록</div>
     <div id="cards">${list.length?'':`<div class="card empty">아직 등록된 검측이 없어요.<br>위 <b>사진 올리기</b>를 누르면 새 검측이 만들어져요.</div>`}</div>`;
-  bindDateNav(v,renderHome);
+  bindDateNav(v,renderHome);bindZoneTabs(v,renderHome);
   $('#upBtn').onclick=()=>pickFiles(async files=>{
     const it=newItem(CUR);ITEMS.push(it);await saveItem(it);
     location.hash='#edit/'+it.id;await addPhotos(it,files);if(location.hash==='#edit/'+it.id)renderEdit(it.id);
@@ -637,13 +657,14 @@ function datalist(id,field){
 }
 function renderEdit(id){
   const it=getItem(id);if(!it){location.hash='#home';return}
-  setCur(it.date);
+  setCur(it.date);setZone(zoneOf(it));
   const v=$('#view');
   v.innerHTML=`<div class="topbar"><button class="back" id="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg>검측 목록</button>
       <button class="del" id="delItem">검측 삭제</button></div>
     <div class="card">
-      <div class="sh">검측일자</div>
+      <div class="sh">검측일자 · 공구</div>
       <input type="date" id="fDate" value="${it.date}">
+      <div class="zsel">${ZONES.map(z=>`<button type="button" data-zs="${z}" class="${zoneOf(it)===z?'on':''}">${z}</button>`).join('')}</div>
     </div>
     <div class="card">
       <div class="sh">사진 오른쪽 아래 표 <button class="chip" id="copyPrev">지난 검측 불러오기</button></div>
@@ -675,6 +696,8 @@ function renderEdit(id){
   const live=debounce(()=>livePreview($('#live'),it),250);
   const syncCap=()=>{if(it.captionAuto){it.caption=autoCaption(it);$('#fCap').value=it.caption}};
   $('#back').onclick=()=>location.hash='#home';
+  $$('[data-zs]',v).forEach(b=>b.onclick=()=>{it.zone=b.dataset.zs;setZone(it.zone);
+    $$('[data-zs]',v).forEach(x=>x.classList.toggle('on',x===b));saveItem(it);toast(`${it.zone}로 옮겼어요`)});
   $('#fDate').onchange=e=>{if(!e.target.value)return;it.date=e.target.value;setCur(it.date);
     if(it.dayAuto){it.board.day=it.date;$('#b-day').value=it.date}save();live()};
   $$('[data-f]',v).forEach(inp=>inp.oninput=()=>{const f=inp.dataset.f;it.board[f]=inp.value;
@@ -735,8 +758,8 @@ const ICON_PRT='<svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2
 function renderPrint(){
   const v=$('#view'),all=itemsOf(CUR),ok=all.filter(i=>i.photos.length);
   const pages=ok.reduce((a,i)=>a+pagesOf(i),0);
-  v.innerHTML=`${dateNav()}
-    <h1 class="hl">뽑을 수 있는 사진대지<em>${ok.length}건</em></h1>
+  v.innerHTML=`${zoneTabs()}${dateNav()}
+    <h1 class="hl">${ZONE} 뽑을 수 있는 사진대지<em>${ok.length}건</em></h1>
     <div class="psub">${ok.length?'목록마다 있는 출력 버튼을 누르면 그 사진대지만 PDF로 나와요':'이 날 사진이 올라간 검측이 없어요'}</div>
     ${ok.length>1?`<button class="big" id="allPrint">${ICON_PRT}전체 한 파일로 출력 <span style="opacity:.85;font-weight:600">${ok.length}건 · ${pages}페이지</span></button>`:''}
     <div class="seclbl">사진대지 목록</div>
@@ -745,8 +768,8 @@ function renderPrint(){
       <ol><li>대상(프린터): <b>PDF로 저장</b></li>
       <li>용지: <b>A4</b> · 배율: <b>기본(100%)</b> · 여백: <b>기본값</b> 또는 <b>없음</b></li>
       <li>설정 더보기 → <b>머리글 및 바닥글 끄기</b>, <b>배경 그래픽 켜기</b></li></ol>
-      파일 이름은 ‘사진대지_내용_날짜’로 잡혀요.</div>`;
-  bindDateNav(v,renderPrint);
+      파일 이름은 ‘사진대지_공구_내용_날짜’로 잡혀요.</div>`;
+  bindDateNav(v,renderPrint);bindZoneTabs(v,renderPrint);
   const ap=$('#allPrint');if(ap)ap.onclick=()=>doPrint(ok);
   const pl=$('#plist');
   for(const it of all){
